@@ -1,0 +1,57 @@
+# Mỗi khi nhánh main thay đổi: kiểm tra dữ liệu, render, rồi xuất bản lên GitHub Pages.
+# Nếu một bước có lỗi, các bước sau không chạy và website vẫn giữ bản cũ.
+name: Xuất bản
+
+on:
+  push:
+    branches: [main]
+  # Cho phép chạy lại bằng tay trong mục Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Các lần xuất bản chạy lần lượt, không chồng lên nhau.
+concurrency:
+  group: xuat-ban
+  cancel-in-progress: false
+
+jobs:
+  kiem-tra:
+    name: 1. Kiểm tra dữ liệu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Kiểm tra các tệp Markdown
+        run: npm run kiem-tra
+      - name: Kiểm thử mã nguồn
+        run: npm test
+
+  render:
+    name: 2. Render website
+    needs: kiem-tra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: withastro/action@v6
+        with:
+          node-version: 26
+
+  xuat-ban:
+    name: 3. Xuất bản
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.xuat-ban.outputs.page_url }}
+    steps:
+      - id: xuat-ban
+        uses: actions/deploy-pages@v5

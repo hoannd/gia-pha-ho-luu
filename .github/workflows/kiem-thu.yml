@@ -1,0 +1,51 @@
+# Kiểm thử mã nguồn trong pull request, và khi mã nguồn trên main thay đổi.
+# Khi Admins chỉ sửa dữ liệu trong src/content, không cần chạy phần này.
+name: Kiểm thử
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['src/content/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-thu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ma-nguon:
+    name: Dữ liệu và mã nguồn
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run kiem-kieu
+      - run: npm test
+      - run: npm run build
+
+  thao-tac:
+    name: Thao tác trên ${{ matrix.ten }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ten: Chrome và Android, trinh-duyet: chromium, du-an: --project=chrome --project=android }
+          - { ten: Firefox, trinh-duyet: firefox, du-an: --project=firefox }
+          - { ten: Safari và iPhone, trinh-duyet: webkit, du-an: --project=safari --project=iphone }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.trinh-duyet }}
+      - run: npm run test:thao-tac -- ${{ matrix.du-an }}
