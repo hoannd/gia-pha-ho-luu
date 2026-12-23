@@ -11,3 +11,10 @@ Repo này công khai, và lịch sử sửa đổi cũng công khai. Vì vậy:
 
 - Không ghi số điện thoại hoặc link Zalo vào bất kỳ tệp nào.
 - Chỉ nhập thông tin của người còn sống khi người đó đã đồng ý.
+
+## Giấy phép
+
+Repo này có hai phần với quyền sử dụng khác nhau:
+
+- **Mã nguồn** dùng giấy phép GPL-3.0, theo tệp [LICENSE](LICENSE).
+- **Dữ liệu gia phả** là mọi tệp trong thư mục `src/content/nguoi/`, gồm tệp Markdown và ảnh. Phần này **không** thuộc GPL-3.0. Dòng họ giữ toàn bộ quyền. Không được sao chép, sửa hoặc phân phối lại khi chưa có sự đồng ý của chủ repo.
