@@ -12,6 +12,22 @@ Repo này công khai, và lịch sử sửa đổi cũng công khai. Vì vậy:
 - Không ghi số điện thoại hoặc link Zalo vào bất kỳ tệp nào.
 - Chỉ nhập thông tin của người còn sống khi người đó đã đồng ý.
 
+## Cấu trúc và các lệnh
+
+Mỗi người là một tệp trong `src/content/nguoi/`, ví dụ `ng-b002.md`. Mã dựng cây và mã kiểm tra dữ liệu nằm trong `src/lib/`. Để chạy trên máy tính, cần [Node.js](https://nodejs.org/) 26 và lệnh `npm install`. Sau đó dùng các lệnh trong Bảng 1.
+
+**Bảng 1. Các lệnh của dự án**
+
+| Lệnh | Việc làm |
+| --- | --- |
+| `npm run kiem-tra` | Kiểm tra mọi tệp Markdown và in lỗi bằng tiếng Việt |
+| `npm run build` | Kiểm tra dữ liệu, rồi render website vào thư mục `dist` |
+| `npm run dev` | Xem thử website trên máy |
+| `npm test` | Chạy kiểm thử của mã nguồn |
+| `npm run kiem-kieu` | Kiểm tra kiểu dữ liệu của mã TypeScript |
+
+Theo Bảng 1, `npm run build` luôn kiểm tra dữ liệu trước. Nếu có lỗi, website không được render.
+
 ## Giấy phép
 
 Repo này có hai phần với quyền sử dụng khác nhau:
