@@ -2,7 +2,8 @@
 
 Website tĩnh hiển thị gia phả họ Lưu dưới dạng cây thư mục. Mỗi người có một tệp Markdown. Khi tệp thay đổi, website tự kiểm tra, render và xuất bản lại trên GitHub Pages.
 
-- **Trang chủ:** https://hoannd.github.io/gia-pha-ho-luu/ (hoạt động sau lần xuất bản đầu tiên)
+- **Trang chủ:** https://hoannd.github.io/gia-pha-ho-luu/
+- **Dành cho Admins:** xem [HUONG-DAN.md](HUONG-DAN.md) để thêm, sửa, di chuyển hoặc xóa một người. Tệp mẫu là [TEP-MAU.md](TEP-MAU.md).
 - **Trạng thái:** đang xây dựng. Dữ liệu trong giai đoạn này là dữ liệu giả định.
 
 ## Quy tắc về thông tin cá nhân
