@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dungCay, type Nut, type QuanHe } from '../src/lib/cay.ts';
+import { dungCay, soDoi, type Nut, type QuanHe } from '../src/lib/cay.ts';
 import { kiemTra } from '../src/lib/kiem-tra.ts';
 
 /** Viết cây thành các dòng lùi vào, giống cây trên trang chủ. */
@@ -43,11 +43,13 @@ describe('dựng cây', () => {
   });
 });
 
-// Khi dữ liệu thật thay dữ liệu giả định ở bước 4.4, thay cả kiểm thử này.
-it('dựng đúng dòng họ giả định trong src/content/nguoi', () => {
-  const { nguoi, loi } = kiemTra('src/content/nguoi');
+// Kiểm thử dùng bản sao trong tests/du-lieu, để Admins sửa src/content/nguoi mà không làm hỏng kiểm thử.
+it('dựng đúng dòng họ giả định trong tests/du-lieu/nguoi', () => {
+  const { nguoi, loi } = kiemTra('tests/du-lieu/nguoi');
   expect(loi).toEqual([]);
-  expect(veCay(dungCay(nguoi), (n) => n.ho_ten)).toEqual([
+  const cay = dungCay(nguoi);
+  expect(soDoi(cay)).toBe(4);
+  expect(veCay(cay, (n) => n.ho_ten)).toEqual([
     'Lưu Văn A + Phạm Thị K',
     '  Lưu Văn B + Trần Thị H',
     '    Lưu Văn E + Đỗ Thị R',

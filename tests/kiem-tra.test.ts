@@ -171,8 +171,10 @@ describe('link và ảnh', () => {
     ['link kiểu tham chiếu', '[X][1]\n\n[1]: ./ng-x999.md', 'không trỏ tới người nào'],
     ['link tới địa chỉ trên website', '[B](/gia-pha-ho-luu/nguoi/ng-b1/)', 'không trỏ tới người nào'],
     ['link ra ngoài thư mục', '[X](../../../README.md)', 'không trỏ tới người nào'],
-    ['link có ký tự hỏng', '[X](./%E0%A4%A.md)', 'viết sai'],
+    ['link có ký tự hỏng', '[X](./%E0%A4%A.md)', 'không trỏ tới người nào'],
     ['ảnh không có', '![X](./anh/x.jpg)', 'không có tệp ảnh'],
+    ['ảnh ngoài thư mục anh', '![X](./x.jpg)', 'không nằm trong thư mục "anh"'],
+    ['link tới ảnh, thiếu dấu !', '[X](./anh/x.jpg)', 'viết thêm dấu !'],
     ['link Zalo', '[Zalo](https://zalo.me/0000)', 'số điện thoại hoặc link Zalo'],
     ['link gọi điện', '[Gọi](tel:0000)', 'số điện thoại hoặc link Zalo'],
   ])('từ chối %s', (_ten, vanBan, noiDung) => {

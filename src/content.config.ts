@@ -4,7 +4,8 @@ import { taoMau } from './lib/mau.ts';
 
 const nguoi = defineCollection({
   loader: glob({
-    base: './src/content/nguoi',
+    // Kiểm thử thao tác dùng thư mục khác, xem playwright.config.ts.
+    base: process.env['THU_MUC_NGUOI'] ?? './src/content/nguoi',
     pattern: '*.md',
     // Mã của một người là tên tệp, bỏ đuôi .md.
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
