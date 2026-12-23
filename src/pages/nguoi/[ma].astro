@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import AnhChanDung from '../../components/AnhChanDung.astro';
+import Khung from '../../layouts/Khung.astro';
+import { danhSach, quanHe } from '../../lib/gia-pha.ts';
+import { GIOI_TINH, TINH_TRANG, coHoacKhongRo, ngaySinh } from '../../lib/hien-thi.ts';
+import { trangCuaNguoi } from '../../lib/link.ts';
+
+export function getStaticPaths() {
+  return danhSach.map((nguoi) => ({ params: { ma: nguoi.ma }, props: { nguoi } }));
+}
+
+const { nguoi } = Astro.props;
+const { Content } = await render(nguoi.muc);
+const goc = import.meta.env.BASE_URL;
+const gan = quanHe.get(nguoi.ma)!;
+const cacNhom = [
+  { ten: 'Cha mẹ', nguoi: gan.cha_me },
+  { ten: 'Vợ chồng', nguoi: gan.vo_chong },
+  { ten: 'Anh chị em', nguoi: gan.anh_chi_em },
+  { ten: 'Các con', nguoi: gan.cac_con },
+].filter((nhom) => nhom.nguoi.length > 0);
+---
+
+<Khung ten={nguoi.ho_ten} moTa={`${nguoi.ho_ten} trong gia phả họ Lưu.`}>
+  <p><a href={`${goc.replace(/\/$/, '')}/`}>← Về cây gia phả</a></p>
+
+  <article class="ho-so">
+    <div class="dau">
+      <AnhChanDung nguoi={nguoi} rong={208} loading="eager" />
+      <div>
+        <h1>{nguoi.ho_ten}</h1>
+        <dl>
+          <div><dt>Ngày sinh</dt><dd>{ngaySinh(nguoi.ngay_sinh)}</dd></div>
+          <div><dt>Giới tính</dt><dd>{GIOI_TINH[nguoi.gioi_tinh]}</dd></div>
+          <div><dt>Nơi sinh</dt><dd>{coHoacKhongRo(nguoi.noi_sinh)}</dd></div>
+          <div><dt>Quê quán</dt><dd>{coHoacKhongRo(nguoi.que_quan)}</dd></div>
+          <div><dt>Tình trạng</dt><dd>{TINH_TRANG[nguoi.tinh_trang]}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="van-ban">
+      {
+        nguoi.muc.body?.trim() ? (
+          <Content />
+        ) : (
+          <>
+            <h2>Quá trình công tác</h2>
+            <p>Chưa có thông tin.</p>
+          </>
+        )
+      }
+    </div>
+
+    {
+      cacNhom.length > 0 && (
+        <section class="quan-he" aria-labelledby="gia-dinh-gan">
+          <h2 id="gia-dinh-gan">Người thân trong gia phả</h2>
+          <dl>
+            {cacNhom.map((nhom) => (
+              <div>
+                <dt>{nhom.ten}</dt>
+                <dd>
+                  <ul>
+                    {nhom.nguoi.map((n) => (
+                      <li>
+                        <a href={trangCuaNguoi(goc, n.ma)}>{n.ho_ten}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+  </article>
+</Khung>

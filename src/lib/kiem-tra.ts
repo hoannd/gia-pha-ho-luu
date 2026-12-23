@@ -1,9 +1,10 @@
 // Kiểm tra dữ liệu gia phả trước khi render: từng tệp có đúng mẫu không (mau.ts),
 // và các tệp có khớp với nhau không (quan hệ, link, ảnh).
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import { markdownToMdast } from 'satteri';
 import { parseDocument } from 'yaml';
+import { docLink } from './link.ts';
 import { DANG_MA, duongDanAnh, taoMau, type DuLieuNguoi } from './mau.ts';
 
 export interface Loi {
@@ -227,7 +228,7 @@ function kiemTraLink(
 ) {
   const xet = (nut: NutMarkdown) => {
     if (nut.url !== undefined) {
-      const noi_dung = loiCuaLink(nut.url, cacMa, cacAnh);
+      const noi_dung = loiCuaLink(nut.type, nut.url, cacMa, cacAnh);
       const dong = dongDau + (nut.position?.start.line ?? 1);
       if (noi_dung) loi.push({ tep, vi_tri: `dòng ${dong}`, noi_dung });
     }
@@ -236,22 +237,19 @@ function kiemTraLink(
   xet(markdownToMdast(vanBan) as NutMarkdown);
 }
 
-function loiCuaLink(url: string, cacMa: Set<string>, cacAnh: Set<string>): string | undefined {
+function loiCuaLink(loaiNut: string, url: string, cacMa: Set<string>, cacAnh: Set<string>) {
   if (/^tel:|^(?:https?:)?\/\/(?:[^/]*\.)?zalo\.me(?:[/?#]|$)/i.test(url)) {
     return 'không được ghi số điện thoại hoặc link Zalo vào gia phả';
   }
-  // Link tới website khác, hoặc tới một mục trong cùng trang, không kiểm tra được ở đây.
-  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return undefined;
-
-  let duongDan: string;
-  try {
-    duongDan = posix.normalize(decodeURIComponent(url.replace(/[?#].*$/, '')));
-  } catch {
-    return `link "${url}" viết sai`;
+  const link = docLink(url);
+  if (link.loai === 'ngoai') return undefined;
+  // Ảnh viết ![chữ](./anh/...), link viết [chữ](./ng-....md). Phần định nghĩa của
+  // link kiểu tham chiếu ([1]: ...) dùng được cho cả hai.
+  if (link.loai === 'anh' && loaiNut !== 'link') {
+    return cacAnh.has(link.ten) ? undefined : khongCoAnh(url);
   }
-  if (duongDan.startsWith('anh/')) {
-    return cacAnh.has(duongDan.slice('anh/'.length)) ? undefined : khongCoAnh(url);
-  }
-  if (duongDan.endsWith('.md') && cacMa.has(duongDan.slice(0, -'.md'.length))) return undefined;
+  if (link.loai === 'anh') return `muốn chèn ảnh "${url}" thì viết thêm dấu ! ở trước: ![chữ](${url})`;
+  if (loaiNut === 'image') return `ảnh "${url}" không nằm trong thư mục "anh"`;
+  if (link.loai === 'nguoi' && cacMa.has(link.ma)) return undefined;
   return `link "${url}" không trỏ tới người nào. Link đúng có dạng "./ng-a001.md"`;
 }

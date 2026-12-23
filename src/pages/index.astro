@@ -1,15 +1,29 @@
 ---
+import NutCay from '../components/NutCay.astro';
+import Khung from '../layouts/Khung.astro';
+import { soDoi } from '../lib/cay.ts';
+import { cay } from '../lib/gia-pha.ts';
 ---
 
-<!doctype html>
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gia phả họ Lưu</title>
-  </head>
-  <body>
-    <h1>Gia phả họ Lưu</h1>
-    <p>Website đang được xây dựng.</p>
-  </body>
-</html>
+<Khung moTa="Cây gia phả họ Lưu: các đời, vợ chồng, anh chị em và con cháu.">
+  <p class="goi-y">Bấm vào mũi tên để xem các con. Bấm vào tên để xem tóm tắt về người đó.</p>
+  <ul class="cay" role="tree" aria-label="Cây gia phả họ Lưu" style={`--so-doi: ${soDoi(cay)}`}>
+    <NutCay nut={cay} laGoc />
+  </ul>
+  <noscript>
+    <style>
+      .cay [role='group'][hidden] {
+        display: block;
+      }
+      .mui-ten,
+      .goi-y {
+        visibility: hidden;
+      }
+    </style>
+  </noscript>
+</Khung>
+
+<script>
+  import { khoiTaoCay } from '../lib/cay-tuong-tac.ts';
+  khoiTaoCay(document.querySelector<HTMLElement>('.cay')!);
+</script>

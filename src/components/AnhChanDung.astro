@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import type { NguoiTrenWeb } from '../lib/gia-pha.ts';
+
+interface Props {
+  nguoi: NguoiTrenWeb;
+  /** Chiều rộng trên màn hình, tính bằng px. Chiều cao theo tỷ lệ 4:5. */
+  rong: number;
+  loading?: 'lazy' | 'eager';
+}
+
+const { nguoi, rong, loading = 'lazy' } = Astro.props;
+const cao = (rong * 5) / 4;
+---
+
+{
+  nguoi.anh ? (
+    <Image
+      class="anh"
+      src={nguoi.anh}
+      alt={`Ảnh chân dung của ${nguoi.ho_ten}`}
+      width={rong}
+      height={cao}
+      densities={[1, 2]}
+      fit="cover"
+      loading={loading}
+    />
+  ) : (
+    <svg class="anh" width={rong} height={cao} viewBox="0 0 80 100" role="img" aria-label="Chưa có ảnh">
+      <rect width="80" height="100" fill="#e6e9e7" />
+      <circle cx="40" cy="40" r="17" fill="#aab3ae" />
+      <path d="M10 100 Q10 64 40 64 Q70 64 70 100 Z" fill="#aab3ae" />
+    </svg>
+  )
+}

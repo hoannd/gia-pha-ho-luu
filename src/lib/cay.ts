@@ -58,3 +58,5 @@ export function dungCay<T extends QuanHe>(danhSach: readonly T[]): Nut<T> {
   }
   return cay;
 }
+
+export const soDoi = <T extends QuanHe>(nut: Nut<T>): number => 1 + Math.max(0, ...nut.cac_con.map(soDoi));
