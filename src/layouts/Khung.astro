@@ -1,0 +1,38 @@
+---
+// Khung chung của mọi trang.
+import '../styles/chung.css';
+
+interface Props {
+  /** Tên trang. Trang chủ không có tên riêng. */
+  ten?: string;
+  moTa: string;
+}
+
+const { ten, moTa } = Astro.props;
+const goc = import.meta.env.BASE_URL.replace(/\/$/, '');
+const tenWeb = 'Gia phả họ Lưu';
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{ten ? `${ten} | ${tenWeb}` : tenWeb}</title>
+    <meta name="description" content={moTa} />
+    <link rel="icon" type="image/svg+xml" href={`${goc}/bieu-tuong.svg`} />
+  </head>
+  <body>
+    <header>
+      {ten ? <a class="bien" href={`${goc}/`}>{tenWeb}</a> : <h1 class="bien">{tenWeb}</h1>}
+    </header>
+    <main><slot /></main>
+    <script>
+      // Blog ở hoannd.github.io có một service worker cho cả tên miền, luôn trả về
+      // bản đã lưu của mọi trang, kể cả trang của gia phả. Service worker riêng của
+      // gia phả (public/sw.js) không lưu gì, để người xem luôn thấy bản mới.
+      const goc = import.meta.env.BASE_URL.replace(/\/$/, '');
+      navigator.serviceWorker?.register(`${goc}/sw.js`).catch(() => {});
+    </script>
+  </body>
+</html>

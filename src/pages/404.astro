@@ -1,0 +1,9 @@
+---
+import Khung from '../layouts/Khung.astro';
+---
+
+<Khung ten="Không tìm thấy trang" moTa="Trang này không có trong gia phả họ Lưu.">
+  <h1>Không tìm thấy trang</h1>
+  <p>Trang này không có trong gia phả, hoặc đã được đổi địa chỉ.</p>
+  <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/`}>← Về cây gia phả</a></p>
+</Khung>

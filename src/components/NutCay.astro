@@ -1,0 +1,85 @@
+---
+// Một node của cây và mọi node con của nó. Các thao tác nằm ở lib/cay-tuong-tac.ts.
+import type { Nut } from '../lib/cay.ts';
+import type { NguoiTrenWeb } from '../lib/gia-pha.ts';
+import { GIOI_TINH, TINH_TRANG, coHoacKhongRo, namSinh, noiTen } from '../lib/hien-thi.ts';
+import { trangCuaNguoi } from '../lib/link.ts';
+import AnhChanDung from './AnhChanDung.astro';
+
+interface Props {
+  nut: Nut<NguoiTrenWeb>;
+  laGoc?: boolean;
+}
+
+const { nut, laGoc = false } = Astro.props;
+const cacNguoi = [nut.nguoi, ...nut.vo_chong];
+const cacTen = cacNguoi.map((n) => n.ho_ten);
+const ten = noiTen(cacTen);
+const coCon = nut.cac_con.length > 0;
+const dauNoi = (i: number) => (i === 0 ? '' : i === cacNguoi.length - 1 ? ' và ' : ', ');
+const trang = (ma: string) => trangCuaNguoi(import.meta.env.BASE_URL, ma);
+---
+
+<li
+  role="treeitem"
+  aria-label={ten}
+  aria-expanded={coCon ? 'false' : undefined}
+  tabindex={laGoc ? 0 : -1}
+>
+  <div class="dong">
+    {
+      coCon ? (
+        <button type="button" class="mui-ten" tabindex="-1" aria-label={`Mở hoặc ẩn các con của ${ten}`}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M4 1.5 L9 6 L4 10.5 Z" />
+          </svg>
+        </button>
+      ) : (
+        <span class="khong-co-con" aria-hidden="true" />
+      )
+    }
+    <span class="cac-ten">
+      {
+        cacNguoi.map((n, i) => (
+          <>
+            {dauNoi(i)}
+            <a class="ten" href={trang(n.ma)} target="_blank" rel="noopener" tabindex="-1">{n.ho_ten}</a>
+          </>
+        ))
+      }
+    </span>
+  </div>
+
+  <div class="tom-tat" hidden>
+    {
+      cacNguoi.map((n) => (
+        <article>
+          <AnhChanDung nguoi={n} rong={96} />
+          <div>
+            <h2>{n.ho_ten}</h2>
+            <dl>
+              <div><dt>Năm sinh</dt><dd>{namSinh(n.ngay_sinh)}</dd></div>
+              <div><dt>Giới tính</dt><dd>{GIOI_TINH[n.gioi_tinh]}</dd></div>
+              <div><dt>Quê quán</dt><dd>{coHoacKhongRo(n.que_quan)}</dd></div>
+              <div><dt>Tình trạng</dt><dd>{TINH_TRANG[n.tinh_trang]}</dd></div>
+            </dl>
+            <a class="xem" href={trang(n.ma)} target="_blank" rel="noopener" aria-label={`Xem chi tiết về ${n.ho_ten}`}>
+              Xem chi tiết
+            </a>
+          </div>
+        </article>
+      ))
+    }
+    <button type="button" class="dong-tom-tat">Đóng</button>
+  </div>
+
+  {
+    coCon && (
+      <ul role="group" hidden>
+        {nut.cac_con.map((con) => (
+          <Astro.self nut={con} />
+        ))}
+      </ul>
+    )
+  }
+</li>

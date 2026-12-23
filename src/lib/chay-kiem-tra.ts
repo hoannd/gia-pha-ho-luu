@@ -13,6 +13,10 @@ if (loi.length === 0) {
     if (tep !== tepTruoc) console.error(`\n${tep}`);
     console.error(`  - ${vi_tri ? `${vi_tri}: ` : ''}${noi_dung}`);
     tepTruoc = tep;
+    // Trên GitHub Actions, dòng này đưa lỗi lên trang tóm tắt của lần chạy.
+    if (process.env['GITHUB_ACTIONS']) {
+      console.log(`::error file=${thuMuc}/${tep},title=${tep}::${vi_tri ? `${vi_tri}: ` : ''}${noi_dung}`);
+    }
   }
   process.exitCode = 1;
 }
